@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>靈樞・天工錄 | AETHERIA: 遊戲世界觀沉浸式互動網站</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Three.js (Slide 09 & 10: 3D互動體驗) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Noto Serif TC & Orbitron & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+            tech: ['"Orbitron"', 'sans-serif'],
+          },
+          colors: {
+            void: '#07080f',
+            obsidian: '#0e111d',
+            accent: 'var(--theme-primary, #00f0ff)',
+            accent2: 'var(--theme-secondary, #b026ff)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --theme-primary: #00f0ff;
+      --theme-secondary: #b026ff;
+      --theme-glow: rgba(0, 240, 255, 0.35);
+    }
+
+    body {
+      background-color: #07080f;
+      color: #e2e8f0;
+      overflow-x: hidden;
+      transition: --theme-primary 0.6s ease, --theme-secondary 0.6s ease;
+    }
+
+    /* 自訂捲動條 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07080f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(to bottom, var(--theme-primary), var(--theme-secondary));
+      border-radius: 3px;
+    }
+
+    /* Slide 07: Motion Design 核心動畫類別 */
+    .motion-reveal {
+      opacity: 0;
+      transform: translateY(32px) scale(0.97);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .motion-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .motion-slide-left {
+      opacity: 0;
+      transform: translateX(-40px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .motion-slide-left.is-visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .motion-slide-right {
+      opacity: 0;
+      transform: translateX(40px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .motion-slide-right.is-visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Stagger 依序出現延遲 */
+    .stagger-1 { transition-delay: 100ms; }
+    .stagger-2 { transition-delay: 220ms; }
+    .stagger-3 { transition-delay: 340ms; }
+    .stagger-4 { transition-delay: 460ms; }
+
+    /* 頁面轉場遮罩動畫 (Page Transition) */
+    #page-transition-curtain {
+      pointer-events: none;
+      background: radial-gradient(circle at center, var(--theme-primary), #07080f 80%);
+      opacity: 0;
+      transition: opacity 0.45s ease-in-out;
+    }
+    #page-transition-curtain.active {
+      opacity: 0.85;
+    }
+
+    /* 發光邊框與玻璃擬態 */
+    .glass-panel {
+      background: rgba(14, 17, 29, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.35s ease;
+    }
+    .glass-panel:hover {
+      border-color: var(--theme-primary);
+      box-shadow: 0 12px 40px var(--theme-glow);
+    }
+
+    .theme-gradient-text {
+      background: linear-gradient(135deg, var(--theme-primary), #ffffff 50%, var(--theme-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .theme-btn {
+      background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary));
+      box-shadow: 0 0 24px var(--theme-glow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+    .theme-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.12);
+      box-shadow: 0 0 36px var(--theme-glow);
+    }
+    .theme-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 角色立繪懸浮與呼吸動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+      animation: spinSlow 28s linear infinite;
+    }
+    .animate-spin-reverse {
+      animation: spinSlow 20s linear infinite reverse;
+    }
+
+    /* 對話框打字機游標 */
+    .cursor-blink::after {
+      content: '▋';
+      animation: blink 1s step-start infinite;
+      color: var(--theme-primary);
+      margin-left: 2px;
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-black">
+
+  <!-- 頁面轉場特效層 (Slide 07: Page Transition) -->
+  <div id="page-transition-curtain" class="fixed inset-0 z-50 flex items-center justify-center">
+    <div class="text-center">
+      <div class="w-16 h-16 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="font-tech text-xs tracking-[0.3em] text-white uppercase">Synchronizing World Node...</p>
+    </div>
+  </div>
+
+  <!-- 頂部導覽列 & Scroll Progress 進度條 (Slide 08: Scroll Progress) -->
+  <header class="fixed top-0 left-0 right-0 z-40 glass-panel border-b border-white/10">
+    <!-- 捲動進度條 -->
+    <div class="h-1 w-full bg-white/5">
+      <div id="scroll-progress-bar" class="h-full w-0 transition-all duration-100" style="background: linear-gradient(90deg, var(--theme-primary), var(--theme-secondary));"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#hero" onclick="triggerTransition(event, 'hero')" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center border border-white/20 group-hover:border-accent transition-colors relative overflow-hidden">
+          <div class="absolute inset-0 opacity-25" style="background: var(--theme-primary);"></div>
+          <i data-lucide="compass" class="w-5 h-5 text-accent relative z-10"></i>
+        </div>
+        <div>
+          <span class="font-serif font-bold text-lg tracking-wider text-white">靈樞・天工錄</span>
+          <span class="hidden sm:inline-block font-tech text-[10px] tracking-widest text-accent ml-2 uppercase">Aetheria</span>
+        </div>
+      </a>
+
+      <!-- 導覽連結 (對應 Slide 05 六大區域) -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#hero" onclick="triggerTransition(event, 'hero')" class="hover:text-accent transition-colors">01. 序章</a>
+        <a href="#world" onclick="triggerTransition(event, 'world')" class="hover:text-accent transition-colors">02. 世界觀</a>
+        <a href="#characters" onclick="triggerTransition(event, 'characters')" class="hover:text-accent transition-colors">03. 角色檔案</a>
+        <a href="#story" onclick="triggerTransition(event, 'story')" class="hover:text-accent transition-colors">04. 故事六幕</a>
+        <a href="#explore" onclick="triggerTransition(event, 'explore')" class="hover:text-accent transition-colors">05. 3D天工儀</a>
+        <a href="#ending" onclick="triggerTransition(event, 'ending')" class="hover:text-accent transition-colors">06. 啟程</a>
+      </nav>
+
+      <!-- 環境音效模擬與角色共鳴狀態指示 -->
+      <div class="flex items-center gap-3">
+        <div id="active-resonance-badge" class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full text-xs border border-white/15 bg-white/5">
+          <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--theme-primary);"></span>
+          <span id="resonance-label" class="text-slate-300">共鳴：凌霄 (星軌)</span>
+        </div>
+        <button id="ambient-audio-btn" onclick="toggleAmbientAudio()" title="切換環境靈脈音場" class="p-2.5 rounded-lg border border-white/15 hover:border-accent text-slate-300 hover:text-accent transition-all">
+          <i id="audio-icon" data-lucide="volume-x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 區域 01: 首頁 Hero Section (Slide 05 & Slide 08 第一幕：進入遊戲世界) -->
+  <!-- ===================================================================== -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
+    <!-- 動態粒子與星軌背景 Canvas -->
+    <canvas id="hero-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    
+    <!-- 視差光暈裝飾 (Parallax) -->
+    <div id="hero-parallax-orb" class="absolute w-[520px] h-[520px] rounded-full blur-[130px] opacity-25 pointer-events-none transition-colors duration-700" style="background: radial-gradient(circle, var(--theme-primary), var(--theme-secondary));"></div>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center">
+      <!-- 標籤 -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel text-xs font-tech tracking-[0.25em] text-accent uppercase mb-6 motion-reveal is-visible">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>ACT I · ENTER THE WORLD · 東方神話 × 賽博天工</span>
+      </div>
+
+      <!-- 主視覺標題 -->
+      <h1 class="font-serif font-black text-4xl sm:text-6xl md:text-7xl tracking-tight leading-tight mb-6 motion-reveal is-visible stagger-1">
+        <span class="block text-white drop-shadow-lg">靈樞・天工錄</span>
+        <span class="block text-2xl sm:text-4xl md:text-5xl mt-2 font-tech font-bold theme-gradient-text tracking-wider">
+          CHRONICLES OF AETHERIA
+        </span>
+      </h1>
+
+      <!-- 世界觀簡介 -->
+      <p class="max-w-2xl mx-auto text-slate-300 text-base sm:text-lg leading-relaxed mb-10 motion-reveal is-visible stagger-2">
+        紀元 2480，上古神話的「靈脈」與未來超導機械「天工核心」在九霄浮空城交匯。當鎮壓異界的《渾天星盤》出現裂痕，唯有喚醒失落的機關師與神裔，方能改寫因果終局。
+      </p>
+
+      <!-- 進入世界 / 開始探索按鈕 -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 motion-reveal is-visible stagger-3">
+        <a href="#world" onclick="triggerTransition(event, 'world')" class="theme-btn text-slate-950 font-bold px-8 py-4 rounded-xl flex items-center gap-2.5 text-base cursor-pointer">
+          <span>進入世界・開啟探索</span>
+          <i data-lucide="arrow-down-right" class="w-5 h-5"></i>
+        </a>
+        <a href="#explore" onclick="triggerTransition(event, 'explore')" class="glass-panel text-white hover:text-accent font-medium px-7 py-4 rounded-xl flex items-center gap-2.5 text-base cursor-pointer">
+          <i data-lucide="box" class="w-5 h-5 text-accent"></i>
+          <span>檢視 3D 天工神器</span>
+        </a>
+      </div>
+
+      <!-- 向下捲動提示 -->
+      <div class="mt-16 flex flex-col items-center gap-2 text-slate-400 text-xs font-tech tracking-widest uppercase animate-bounce">
+        <span>Scroll to Unveil Story</span>
+        <i data-lucide="chevrons-down" class="w-4 h-4 text-accent"></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 區域 02: 世界觀介紹 World (Slide 04 六大設定 & Slide 08 第二幕)         -->
+  <!-- ===================================================================== -->
+  <section id="world" class="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <!-- 區段標題 -->
+    <div class="text-center mb-16 motion-reveal">
+      <span class="font-tech text-xs tracking-[0.3em] text-accent uppercase block mb-2">ACT II · WORLD BUILDING · 世界觀設定</span>
+      <h2 class="font-serif font-bold text-3xl sm:text-5xl text-white mb-4">九霄靈脈與天工紀元</h2>
+      <p class="max-w-2xl mx-auto text-slate-400 text-sm sm:text-base">
+        依據「名稱、背景、設定、規則、衝突、目標」六大核心維度構築的完整架空宇宙。點擊下方互動世界地圖節點，探索不同區域的秘辛。
+      </p>
+    </div>
+
+    <!-- Slide 04: 世界觀六大核心維度網格 (Stagger Animation) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+      <!-- 1. 遊戲名稱 -->
+      <div class="glass-panel p-6 rounded-2xl motion-reveal stagger-1">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-accent flex items-center justify-center font-tech font-bold text-sm">01</span>
+          <h3 class="font-serif font-bold text-lg text-white">遊戲名稱｜靈樞・天工錄</h3>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          「靈樞」意指萬物魂魄與能量流轉的總開關；「天工」象徵超越時代的精密仙道機關術。兩者結合構成東方神話龐克史詩。
+        </p>
+      </div>
+
+      <!-- 2. 世界背景 -->
+      <div class="glass-panel p-6 rounded-2xl motion-reveal stagger-2">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-8 h-8 rounded-lg bg-purple-500/15 text-accent2 flex items-center justify-center font-tech font-bold text-sm">02</span>
+          <h3 class="font-serif font-bold text-lg text-white">世界背景｜天工曆 742 年</h3>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          大災變「歸墟潮汐」淹沒舊大陸後，人類與神獸後裔移居至懸浮於雲海之上的九座「天工浮島」，依靠靈石反應爐維繫文明。
+        </p>
+      </div>
+
+      <!-- 3. 故事設定 -->
+      <div class="glass-panel p-6 rounded-2xl motion-reveal stagger-3">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-accent flex items-center justify-center font-tech font-bold text-sm">03</span>
+          <h3 class="font-serif font-bold text-lg text-white">故事設定｜星盤異變</h3>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          維繫浮島重力與結界的中樞神器《渾天星盤》突然發生逆轉，靈脈開始數據化崩解，古老的機械神獸從沉睡中失控甦醒。
+        </p>
+      </div>
+
+      <!-- 4. 世界規則 -->
+      <div class="glass-panel p-6 rounded-2xl motion-reveal stagger-1">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-8 h-8 rounded-lg bg-purple-500/15 text-accent2 flex items-center justify-center font-tech font-bold text-sm">04</span>
+          <h3 class="font-serif font-bold text-lg text-white">世界規則｜靈熵守恆律</h3>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          凡使用高階天工術法者，必承受「靈熵侵蝕」——肉體逐步結晶化為琉璃礦石，唯有用真名與情感記憶才能逆轉同化。
+        </p>
+      </div>
+
+      <!-- 5. 核心衝突 -->
+      <div class="glass-panel p-6 rounded-2xl motion-reveal stagger-2">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-accent flex items-center justify-center font-tech font-bold text-sm">05</span>
+          <h3 class="font-serif font-bold text-lg text-white">核心衝突｜神諭 vs 自由意志</h3>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          掌管秩序的「太一司」主張犧牲下層浮島以保全天樞主城；而「逆命者」則試圖重寫天道演算法，解放所有被囚禁的靈魂。
+        </p>
+      </div>
+
+      <!-- 6. 故事目標 -->
+      <div class="glass-panel p-6 rounded-2xl motion-reveal stagger-3">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-8 h-8 rounded-lg bg-purple-500/15 text-accent2 flex items-center justify-center font-tech font-bold text-sm">06</span>
+          <h3 class="font-serif font-bold text-lg text-white">故事目標｜重鑄靈樞核心</h3>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          玩家將化身「觀星使」，穿梭三大浮島、結識三位命定夥伴，收集散落的星軌密鑰並親手校準 3D 渾天儀。
+        </p>
+      </div>
+    </div>
+
+    <!-- 互動式世界地圖區域探索 (Slide 05: 世界地圖 / 不同區域與場景介紹) -->
+    <div class="glass-panel rounded-3xl p-6 sm:p-10 motion-reveal">
+      <div class="flex flex-col lg:flex-row gap-8 items-center">
+        <!-- 左側：互動星象地圖 SVG -->
+        <div class="w-full lg:w-3/5 relative aspect-[16/10] bg-void/90 rounded-2xl border border-white/10 overflow-hidden flex items-center justify-center p-4">
+          <svg viewBox="0 0 600 360" class="w-full h-full">
+            <!-- 背景同心圓星軌 -->
+            <circle cx="300" cy="180" r="150" fill="none" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 6" />
+            <circle cx="300" cy="180" r="105" fill="none" stroke="rgba(0,240,255,0.18)" />
+            <circle cx="300" cy="180" r="55" fill="none" stroke="rgba(176,38,255,0.25)" />
+            
+            <!-- 靈脈連線 -->
+            <path d="M 140 110 L 300 180 L 460 120 M 300 180 L 290 290" stroke="url(#leylineGrad)" stroke-width="2" fill="none" />
+            <defs>
+              <linearGradient id="leylineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00f0ff" />
+                <stop offset="50%" stop-color="#b026ff" />
+                <stop offset="100%" stop-color="#ff6b35" />
+              </linearGradient>
+            </defs>
+
+            <!-- 區域節點 1：天樞主城 -->
+            <g class="cursor-pointer group" onclick="selectRegion(0)">
+              <circle cx="300" cy="180" r="24" fill="rgba(0,240,255,0.15)" class="animate-ping" style="animation-duration: 3s;" />
+              <circle cx="300" cy="180" r="14" fill="#0e111d" stroke="#00f0ff" stroke-width="3" />
+              <text x="300" y="154" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">Ⅰ. 天樞浮空城</text>
+            </g>
+
+            <!-- 區域節點 2：青鸞琉璃林 -->
+            <g class="cursor-pointer group" onclick="selectRegion(1)">
+              <circle cx="140" cy="110" r="12" fill="#0e111d" stroke="#10b981" stroke-width="3" />
+              <text x="140" y="88" text-anchor="middle" fill="#a7f3d0" font-size="13" font-weight="bold">Ⅱ. 青鸞琉璃林</text>
+            </g>
+
+            <!-- 區域節點 3：赤霄鑄劍淵 -->
+            <g class="cursor-pointer group" onclick="selectRegion(2)">
+              <circle cx="460" cy="120" r="12" fill="#0e111d" stroke="#f97316" stroke-width="3" />
+              <text x="460" y="98" text-anchor="middle" fill="#fed7aa" font-size="13" font-weight="bold">Ⅲ. 赤霄鑄劍淵</text>
+            </g>
+
+            <!-- 區域節點 4：歸墟沉船海 -->
+            <g class="cursor-pointer group" onclick="selectRegion(3)">
+              <circle cx="290" cy="290" r="12" fill="#0e111d" stroke="#b026ff" stroke-width="3" />
+              <text x="290" y="322" text-anchor="middle" fill="#e9d5ff" font-size="13" font-weight="bold">Ⅳ. 歸墟星淵</text>
+            </g>
+          </svg>
+          <span class="absolute bottom-3 left-4 text-[11px] font-tech text-slate-400">CLICK MAP NODES TO INSPECT REALMS</span>
+        </div>
+
+        <!-- 右側：選中區域詳情面板 -->
+        <div class="w-full lg:w-2/5 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/5 border border-white/10 text-xs font-tech text-accent">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+            <span id="region-code">REALM // 01</span>
+          </div>
+          <h3 id="region-title" class="font-serif font-bold text-2xl sm:text-3xl text-white">天樞浮空城・懸鏡台</h3>
+          <p id="region-desc" class="text-slate-300 text-sm leading-relaxed">
+            九霄浮島的政治與靈脈中樞，巨型黃銅齒輪與全息符籙日夜運轉。城中央懸掛著直徑三里的《渾天星盤》，控制著整座天空帝國的重力場與靈氣分配。
+          </p>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="p-3 rounded-xl bg-void/70 border border-white/10">
+              <span class="text-[11px] text-slate-400 block">靈脈濃度</span>
+              <span id="region-mana" class="font-tech font-bold text-accent text-sm">98.4% 超頻</span>
+            </div>
+            <div class="p-3 rounded-xl bg-void/70 border border-white/10">
+              <span class="text-[11px] text-slate-400 block">主要勢力</span>
+              <span id="region-faction" class="font-bold text-white text-sm">太一觀星司</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 區域 03: 角色介紹 Characters (Slide 06 基本＋進階全部功能)             -->
+  <!-- ===================================================================== -->
+  <section id="characters" class="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center mb-14 motion-reveal">
+      <span class="font-tech text-xs tracking-[0.3em] text-accent uppercase block mb-2">ACT III · CHARACTER ARCHIVES · 角色互動檔案</span>
+      <h2 class="font-serif font-bold text-3xl sm:text-5xl text-white mb-4">命定共鳴者名錄</h2>
+      <p class="max-w-2xl mx-auto text-slate-400 text-sm sm:text-base">
+        切換不同角色將即時改變全站靈脈主題色彩！點擊角色立繪可觸發互動對話與姿勢切換，亦可播放專屬語音台詞。
+      </p>
+    </div>
+
+    <!-- 角色切換選擇器 (Basic: 點擊角色切換不同人物) -->
+    <div class="flex flex-wrap justify-center gap-4 mb-12 motion-reveal">
+      <button onclick="selectCharacter(0)" id="char-tab-0" class="char-tab px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-3 border transition-all cursor-pointer border-accent bg-accent/15 text-white shadow-lg">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#00f0ff]"></span>
+        <span>凌霄・星軌機關師</span>
+      </button>
+      <button onclick="selectCharacter(1)" id="char-tab-1" class="char-tab px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-3 border border-white/15 bg-white/5 text-slate-300 hover:border-white/40 transition-all cursor-pointer">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#ff3b8d]"></span>
+        <span>緋夜・九尾妖狐神裔</span>
+      </button>
+      <button onclick="selectCharacter(2)" id="char-tab-2" class="char-tab px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-3 border border-white/15 bg-white/5 text-slate-300 hover:border-white/40 transition-all cursor-pointer">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b]"></span>
+        <span>玄甲・墨家重裝衛</span>
+      </button>
+    </div>
+
+    <!-- 角色主展示卡片 (Basic: 淡入淡出切換效果) -->
+    <div id="character-stage" class="glass-panel rounded-3xl p-6 sm:p-10 transition-opacity duration-300">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        <!-- 左側 5 欄：角色互動立繪與狀態切換 (Basic: Hover動畫 / Advanced: 點擊觸發對話與表情姿勢變化) -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div onclick="interactWithCharacter()" title="點擊角色觸發對話與戰鬥姿態切換" class="relative w-full max-w-sm aspect-[4/5] rounded-2xl bg-void/90 border border-white/15 overflow-hidden flex items-center justify-center cursor-pointer group hover:border-accent transition-all duration-500">
+            <!-- 背景陣法光環 -->
+            <div class="absolute inset-0 flex items-center justify-center opacity-35 group-hover:opacity-70 group-hover:scale-110 transition-all duration-700">
+              <svg viewBox="0 0 200 200" class="w-72 h-72 animate-spin-slow">
+                <circle cx="100" cy="100" r="88" fill="none" stroke="var(--theme-primary)" stroke-width="1" stroke-dasharray="6 4"/>
+                <polygon points="100,16 173,142 27,142" fill="none" stroke="var(--theme-secondary)" stroke-width="1"/>
+                <polygon points="100,184 173,58 27,58" fill="none" stroke="var(--theme-primary)" stroke-width="1"/>
+              </svg>
+            </div>
+
+            <!-- 動態向量角色立繪 (隨角色與表情姿勢變化) -->
+            <div id="char-avatar-container" class="relative z-10 w-64 h-72 flex items-center justify-center animate-float group-hover:scale-105 transition-transform duration-500">
+              <!-- 由 JS 動態渲染精緻角色 SVG 與戰鬥/日常表情切換 -->
+            </div>
+
+            <!-- 互動提示標籤 -->
+            <div class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur text-[11px] font-tech text-accent border border-white/10">
+              POSE: <span id="char-pose-label">日常・觀星</span>
+            </div>
+            <div class="absolute bottom-3 inset-x-3 text-center py-1.5 rounded-lg bg-black/65 backdrop-blur text-xs text-slate-300 group-hover:text-accent transition-colors">
+              <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 inline mr-1"></i>
+              點擊立繪切換姿態與對話
+            </div>
+          </div>
+
+          <!-- 語音播放與表情切換控制列 (Advanced: 角色語音播放 & 表情姿勢變化) -->
+          <div class="flex items-center gap-3 mt-4 w-full max-w-sm">
+            <button onclick="playCharacterVoice()" class="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <i data-lucide="volume-2" class="w-4 h-4 text-accent"></i>
+              <span>播放角色語音</span>
+            </button>
+            <button onclick="toggleCharacterPose()" class="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-4 h-4 text-accent2"></i>
+              <span>切換覺醒姿態</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側 7 欄：基本資料、能力屬性、可展開背景故事、互動對話視窗 -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- 標題與稱號 -->
+          <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-4">
+            <div>
+              <span id="char-en-name" class="font-tech text-xs tracking-[0.25em] text-accent uppercase block">LING XIAO // ASTRAL ARTIFICER</span>
+              <h3 id="char-name" class="font-serif font-black text-3xl sm:text-4xl text-white mt-1">凌霄</h3>
+            </div>
+            <div class="flex gap-2">
+              <span id="char-element" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-accent border border-accent/40">屬性：星軌・雷</span>
+              <span id="char-weapon" class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/15">武器：千機星晷</span>
+            </div>
+          </div>
+
+          <!-- 人物簡介 -->
+          <p id="char-summary" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            太一觀星司最年輕的首席機關師，左臂因靈熵侵蝕而替換為純金天工義肢。能透過撥動星晷絲線重構局部空間的重力向量。
+          </p>
+
+          <!-- 角色能力與屬性進度條 (Basic: 顯示角色能力與屬性) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-void/60 p-4 rounded-2xl border border-white/10">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">天工術法 (ARCANE)</span>
+                <span id="stat-magic-val" class="font-tech text-accent font-bold">94 / 100</span>
+              </div>
+              <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                <div id="stat-magic-bar" class="h-full rounded-full transition-all duration-700" style="width: 94%; background: var(--theme-primary);"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">靈脈爆發 (BURST)</span>
+                <span id="stat-atk-val" class="font-tech text-accent font-bold">86 / 100</span>
+              </div>
+              <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                <div id="stat-atk-bar" class="h-full rounded-full transition-all duration-700" style="width: 86%; background: var(--theme-secondary);"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">身法機動 (AGILITY)</span>
+                <span id="stat-spd-val" class="font-tech text-accent font-bold">90 / 100</span>
+              </div>
+              <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                <div id="stat-spd-bar" class="h-full rounded-full transition-all duration-700" style="width: 90%; background: var(--theme-primary);"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">靈熵抗性 (RESIST)</span>
+                <span id="stat-def-val" class="font-tech text-accent font-bold">72 / 100</span>
+              </div>
+              <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                <div id="stat-def-bar" class="h-full rounded-full transition-all duration-700" style="width: 72%; background: var(--theme-secondary);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 可展開角色背景故事 (Basic: 展開角色背景故事) -->
+          <div class="border border-white/10 rounded-2xl overflow-hidden bg-void/40">
+            <button onclick="toggleLoreAccordion()" class="w-full px-5 py-3.5 flex items-center justify-between text-left text-sm font-bold text-white hover:bg-white/5 transition-colors cursor-pointer">
+              <span class="flex items-center gap-2">
+                <i data-lucide="book-open" class="w-4 h-4 text-accent"></i>
+                <span>展開機密背景檔案 (SECRET LORE)</span>
+              </span>
+              <i id="lore-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-300"></i>
+            </button>
+            <div id="char-lore-content" class="hidden px-5 pb-4 pt-1 text-sm text-slate-300 leading-relaxed border-t border-white/5">
+              <!-- JS 填入詳細背景故事 -->
+            </div>
+          </div>
+
+          <!-- 角色互動對話視窗 (Advanced: 角色對話視窗 & 點擊觸發對話) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-void to-obsidian border border-accent/40 relative">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-tech tracking-wider text-accent uppercase flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-accent animate-ping"></span>
+                COMM LINK // 即時語音通訊頻道
+              </span>
+              <button onclick="nextDialogueLine()" class="text-xs text-slate-400 hover:text-white underline cursor-pointer">下一句對話 →</button>
+            </div>
+            <p id="char-dialogue-text" class="text-white text-sm sm:text-base font-medium min-h-[3rem] cursor-blink">
+              「星盤的齒輪已經偏移了三度……觀星使，你準備好與我一同逆轉這場宿命了嗎？」
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 區域 04: 故事探索 Story (Slide 08: Scroll Effect 故事敘事 & Sticky)    -->
+  <!-- ===================================================================== -->
+  <section id="story" class="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center mb-16 motion-reveal">
+      <span class="font-tech text-xs tracking-[0.3em] text-accent uppercase block mb-2">ACT IV · CHRONICLE TIMELINE · 沉浸式捲動敘事</span>
+      <h2 class="font-serif font-bold text-3xl sm:text-5xl text-white mb-4">天工六幕・命運編年史</h2>
+      <p class="max-w-2xl mx-auto text-slate-400 text-sm sm:text-base">
+        隨著頁面捲動，逐步揭開《靈樞・天工錄》從第一幕「進入世界」到第六幕「故事結尾」的完整史詩章節。
+      </p>
+    </div>
+
+    <!-- Sticky Scroll Storytelling 雙欄結構 (Slide 08: Sticky Section + Scroll Reveal) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      
+      <!-- 左側：Sticky 視覺畫卷預覽器 (隨捲動章節自動切換動態視覺) -->
+      <div class="lg:col-span-5 lg:sticky lg:top-24 glass-panel rounded-3xl p-6 sm:p-8 border border-white/15">
+        <div class="flex items-center justify-between mb-4">
+          <span id="story-stage-badge" class="font-tech text-xs px-3 py-1 rounded-full bg-accent/20 text-accent font-bold">SCENE 01 / 06</span>
+          <span class="font-tech text-xs text-slate-400">SCROLL SYNCED</span>
+        </div>
+
+        <!-- 動態章節視覺意象框 -->
+        <div id="story-visual-box" class="relative aspect-square rounded-2xl bg-void border border-white/10 overflow-hidden flex items-center justify-center mb-5 p-6">
+          <div id="story-svg-stage" class="w-full h-full flex items-center justify-center transition-all duration-700">
+            <!-- JS 根據當前捲動章節渲染專屬動態圖騰 -->
+          </div>
+        </div>
+
+        <h3 id="story-sticky-title" class="font-serif font-bold text-2xl text-white mb-2">第一幕：雲海降臨</h3>
+        <p id="story-sticky-caption" class="text-slate-400 text-sm leading-relaxed">
+          穿越雷暴雲層，九座懸浮於天際的黃銅巨城首次映入眼簾。
+        </p>
+      </div>
+
+      <!-- 右側：六幕故事捲動時間軸 (對應 Slide 08 六幕基本設計) -->
+      <div class="lg:col-span-7 space-y-12 relative before:content-[''] before:absolute before:left-4 sm:before:left-6 before:top-4 before:bottom-4 before:w-0.5 before:bg-gradient-to-b before:from-cyan-400 before:via-purple-500 before:to-amber-400">
+        
+        <!-- 第一幕 -->
+        <article data-scene="0" class="story-chapter pl-12 sm:pl-16 relative motion-reveal">
+          <span class="absolute left-1.5 sm:left-3.5 top-1.5 w-5 h-5 rounded-full bg-void border-2 border-accent shadow-[0_0_12px_var(--theme-primary)]"></span>
+          <div class="glass-panel p-6 sm:p-8 rounded-2xl">
+            <span class="font-tech text-xs text-accent tracking-widest uppercase">ACT I · 進入遊戲世界</span>
+            <h4 class="font-serif font-bold text-xl sm:text-2xl text-white mt-1 mb-3">第一幕：雲海之巔的召喚</h4>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              你從長達百年的「琉璃休眠艙」中甦醒，耳畔迴盪著《渾天星盤》低沉的鐘鳴。身為最後一位擁有「純淨靈識」的觀星使，你踏上了連接九霄浮島的星軌棧道。
+            </p>
+          </div>
+        </article>
+
+        <!-- 第二幕 -->
+        <article data-scene="1" class="story-chapter pl-12 sm:pl-16 relative motion-reveal">
+          <span class="absolute left-1.5 sm:left-3.5 top-1.5 w-5 h-5 rounded-full bg-void border-2 border-accent2"></span>
+          <div class="glass-panel p-6 sm:p-8 rounded-2xl">
+            <span class="font-tech text-xs text-accent2 tracking-widest uppercase">ACT II · 揭開世界背景</span>
+            <h4 class="font-serif font-bold text-xl sm:text-2xl text-white mt-1 mb-3">第二幕：繁榮背後的靈熵代價</h4>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              深入天樞城下層的「千機工坊」後，你發現浮空城邦璀璨霓虹的背後，竟是無數靈脈礦工逐步結晶化的殘酷真相。天道並非自然法則，而是一套精密卻冷酷的演算法。
+            </p>
+          </div>
+        </article>
+
+        <!-- 第三幕 -->
+        <article data-scene="2" class="story-chapter pl-12 sm:pl-16 relative motion-reveal">
+          <span class="absolute left-1.5 sm:left-3.5 top-1.5 w-5 h-5 rounded-full bg-void border-2 border-accent"></span>
+          <div class="glass-panel p-6 sm:p-8 rounded-2xl">
+            <span class="font-tech text-xs text-accent tracking-widest uppercase">ACT III · 主要角色登場</span>
+            <h4 class="font-serif font-bold text-xl sm:text-2xl text-white mt-1 mb-3">第三幕：三界共鳴者的集結</h4>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              叛逃的首席機關師「凌霄」、守護古老靈林的妖狐神裔「緋夜」，以及背負墨家誓言的重裝衛「玄甲」先後與你締結靈魂契約，組成跨越種族的逆命小隊。
+            </p>
+          </div>
+        </article>
+
+        <!-- 第四幕 -->
+        <article data-scene="3" class="story-chapter pl-12 sm:pl-16 relative motion-reveal">
+          <span class="absolute left-1.5 sm:left-3.5 top-1.5 w-5 h-5 rounded-full bg-void border-2 border-rose-500"></span>
+          <div class="glass-panel p-6 sm:p-8 rounded-2xl">
+            <span class="font-tech text-xs text-rose-400 tracking-widest uppercase">ACT IV · 重要事件發生</span>
+            <h4 class="font-serif font-bold text-xl sm:text-2xl text-white mt-1 mb-3">第四幕：歸墟蝕日・星盤崩裂</h4>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              太一司強行啟動「淨世プロトコル（天罰協議）」，導致《渾天星盤》核心過載破裂！黑色數據潮汐自歸墟湧出，三座外圍浮島開始失去浮力向深淵墜落。
+            </p>
+          </div>
+        </article>
+
+        <!-- 第五幕 -->
+        <article data-scene="4" class="story-chapter pl-12 sm:pl-16 relative motion-reveal">
+          <span class="absolute left-1.5 sm:left-3.5 top-1.5 w-5 h-5 rounded-full bg-void border-2 border-emerald-400"></span>
+          <div class="glass-panel p-6 sm:p-8 rounded-2xl">
+            <span class="font-tech text-xs text-emerald-400 tracking-widest uppercase">ACT V · 探索遊戲場景</span>
+            <h4 class="font-serif font-bold text-xl sm:text-2xl text-white mt-1 mb-3">第五幕：潛入懸鏡台中樞</h4>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              眾人搭乘機關飛梭穿越雷雲，降臨至重力顛倒的「懸鏡台」核心殿堂。在這裡，古老的青銅星象儀與量子光幕交織，等待著最終的校準。
+            </p>
+          </div>
+        </article>
+
+        <!-- 第六幕 -->
+        <article data-scene="5" class="story-chapter pl-12 sm:pl-16 relative motion-reveal">
+          <span class="absolute left-1.5 sm:left-3.5 top-1.5 w-5 h-5 rounded-full bg-void border-2 border-amber-400"></span>
+          <div class="glass-panel p-6 sm:p-8 rounded-2xl">
+            <span class="font-tech text-xs text-amber-400 tracking-widest uppercase">ACT VI · 故事結尾</span>
+            <h4 class="font-serif font-bold text-xl sm:text-2xl text-white mt-1 mb-3">第六幕：新紀元的黎明抉擇</h4>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              面對重寫世界法則的《靈樞核心》，你將選擇「重塑人神共存的自由新世界」，或是「以己身為鎖重新封印歸墟」？一切由你親自轉動下方的 3D 天工神器來決定！
+            </p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 區域 05: 場景與神器探索 Explore (Slide 09: 3D互動體驗 - Three.js)      -->
+  <!-- ===================================================================== -->
+  <section id="explore" class="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center mb-12 motion-reveal">
+      <span class="font-tech text-xs tracking-[0.3em] text-accent uppercase block mb-2">ACT V · 3D ARTIFACT & REALM EXPLORER · 3D 互動體驗</span>
+      <h2 class="font-serif font-bold text-3xl sm:text-5xl text-white mb-4">三維天工神器檢視器</h2>
+      <p class="max-w-2xl mx-auto text-slate-400 text-sm sm:text-base">
+        支援<strong class="text-white">滑鼠拖曳旋轉</strong>、<strong class="text-white">滾輪/按鈕縮放</strong>、<strong class="text-white">切換三種 3D 模型</strong>，以及<strong class="text-white">點擊 3D 物件節點</strong>解析內部構造！
+      </p>
+    </div>
+
+    <div class="glass-panel rounded-3xl overflow-hidden border border-white/15 motion-reveal">
+      <!-- 頂部模型切換工具列 (Slide 09: 點擊切換不同3D模型) -->
+      <div class="p-4 sm:px-8 border-b border-white/10 flex flex-wrap items-center justify-between gap-4 bg-void/60">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switch3DModel(0)" id="model-btn-0" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-accent text-slate-950 transition-all cursor-pointer">
+            01. 渾天靈樞星盤
+          </button>
+          <button onclick="switch3DModel(1)" id="model-btn-1" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 text-slate-300 hover:bg-white/20 transition-all cursor-pointer">
+            02. 浮空靈石結晶塔
+          </button>
+          <button onclick="switch3DModel(2)" id="model-btn-2" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 text-slate-300 hover:bg-white/20 transition-all cursor-pointer">
+            03. 太一量子神諭魔方
+          </button>
+        </div>
+
+        <!-- 縮放與自動旋轉控制按鈕 (Slide 09: 滾輪或按鈕縮放模型) -->
+        <div class="flex items-center gap-2">
+          <button onclick="zoom3D(-0.8)" title="放大模型" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
+            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+          </button>
+          <button onclick="zoom3D(0.8)" title="縮小模型" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
+            <i data-lucide="zoom-out" class="w-4 h-4"></i>
+          </button>
+          <button onclick="reset3DCamera()" title="重置視角" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-tech text-slate-200 transition-colors cursor-pointer">
+            RESET
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Canvas 主舞台與右側解析資訊欄 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- Three.js 互動畫布 (佔 8 欄) -->
+        <div class="lg:col-span-8 relative h-[420px] sm:h-[520px] bg-gradient-to-b from-[#05060c] to-[#0d1122] cursor-grab active:cursor-grabbing" id="three-container">
+          <canvas id="three-canvas" class="w-full h-full block"></canvas>
+          
+          <!-- 操作指引浮標 -->
+          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div class="px-3 py-1.5 rounded-lg bg-black/60 backdrop-blur border border-white/10 text-[11px] text-slate-300 flex items-center gap-3">
+              <span>🖱️ 拖曳旋轉</span>
+              <span>🔍 滾輪縮放</span>
+              <span>👆 點擊核心物件檢視解析</span>
+            </div>
+            <div id="three-hit-toast" class="px-3 py-1.5 rounded-lg bg-accent/20 backdrop-blur border border-accent/50 text-xs font-bold text-accent">
+              狀態：靈樞穩定運轉中
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側 3D 模型詳細規格面板 (佔 4 欄) -->
+        <div class="lg:col-span-4 p-6 sm:p-8 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-between bg-obsidian/80">
+          <div class="space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/5 text-xs font-tech text-accent">
+              <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+              <span id="model-tag">ARTIFACT // CORE-01</span>
+            </div>
+            <h3 id="model-title" class="font-serif font-bold text-2xl text-white">渾天靈樞星盤</h3>
+            <p id="model-desc" class="text-slate-300 text-sm leading-relaxed">
+              由三層逆向旋轉的天工星環與中央高密度靈子核心組成。點擊 3D 畫面中的核心或光環，可觸發能量超頻並檢視各部位的隱藏銘文！
+            </p>
+
+            <!-- 點擊 3D 物件時動態更新的節點解析框 -->
+            <div class="p-4 rounded-2xl bg-void/90 border border-accent/30 space-y-2">
+              <span class="text-[11px] font-tech text-accent uppercase block">SELECTED COMPONENT // 選中部件</span>
+              <h4 id="part-name" class="font-bold text-white text-base">中央靈子奇點 (Aether Singularity)</h4>
+              <p id="part-detail" class="text-xs text-slate-400 leading-relaxed">
+                負責將遊離靈氣轉化為支撐九座浮空島反重力場的純淨動能。目前能量輸出率：112%。
+              </p>
+            </div>
+          </div>
+
+          <!-- 互動觸發脈衝按鈕 -->
+          <div class="pt-6 mt-6 border-t border-white/10">
+            <button onclick="triggerArtifactPulse()" class="w-full theme-btn text-slate-950 font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 text-sm cursor-pointer">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>釋放靈脈共鳴脈衝</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 區域 06: 結尾區域 Ending (Slide 05: 結尾區域 / 再次探索 / 技術總覽)    -->
+  <!-- ===================================================================== -->
+  <footer id="ending" class="relative pt-24 pb-16 px-4 sm:px-6 lg:px-8 border-t border-white/10 bg-gradient-to-b from-void to-[#04050a] overflow-hidden">
+    <!-- 背景光圈裝飾 -->
+    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full blur-[140px] opacity-20 pointer-events-none" style="background: var(--theme-secondary);"></div>
+
+    <div class="max-w-5xl mx-auto text-center relative z-10 motion-reveal">
+      <span class="font-tech text-xs tracking-[0.3em] text-accent uppercase block mb-3">ACT VI · EPILOGUE & CORE PHILOSOPHY</span>
+      <h2 class="font-serif font-black text-3xl sm:text-5xl text-white mb-6">
+        「天工非無情，人心即靈樞。」
+      </h2>
+      <p class="max-w-2xl mx-auto text-slate-300 text-base sm:text-lg leading-relaxed mb-10">
+        《靈樞・天工錄》結合東方神話美學與現代互動網頁技術，探討科技秩序與人文情感的永恆命題。九霄浮空城的命運已交由你手——現在，準備好正式踏入這片雲海了嗎？
+      </p>
+
+      <!-- 進入遊戲 / 再次探索按鈕 -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+        <button onclick="openLaunchModal()" class="theme-btn text-slate-950 font-bold px-8 py-4 rounded-xl flex items-center gap-2.5 text-base cursor-pointer">
+          <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+          <span>立即預約・進入遊戲世界</span>
+        </button>
+        <a href="#hero" onclick="triggerTransition(event, 'hero')" class="glass-panel text-white hover:text-accent font-medium px-7 py-4 rounded-xl flex items-center gap-2.5 text-base cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-5 h-5 text-accent"></i>
+          <span>返回雲海起點・再次探索</span>
+        </a>
+      </div>
+
+      <!-- Slide 10 & 11: 專案技術架構與設計規範徽章列 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto mb-12 text-left">
+        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+          <span class="font-tech text-[10px] text-accent block">ARCHITECTURE</span>
+          <span class="text-xs font-bold text-white">六大完整敘事區域</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+          <span class="font-tech text-[10px] text-accent2 block">MOTION DESIGN</span>
+          <span class="text-xs font-bold text-white">七種流暢轉場與視差</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+          <span class="font-tech text-[10px] text-accent block">3D ENGINE</span>
+          <span class="text-xs font-bold text-white">Three.js 即時光線投射</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+          <span class="font-tech text-[10px] text-accent2 block">INTERACTION</span>
+          <span class="text-xs font-bold text-white">全站動態主題與語音</span>
+        </div>
+      </div>
+
+      <!-- 版權與社群資訊 -->
+      <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>© 2026 靈樞・天工錄 AETHERIA PROJECT. 遊戲世界觀 × 沉浸式互動網站專題作品。</p>
+        <div class="flex items-center gap-5 text-slate-400">
+          <a href="#world" class="hover:text-accent transition-colors">世界觀設定集</a>
+          <a href="#characters" class="hover:text-accent transition-colors">角色資料庫</a>
+          <a href="#explore" class="hover:text-accent transition-colors">3D 神器展館</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 自訂無 alert() 遊戲預約確認互動視窗 (遵循系統規範：絕不使用 alert/confirm) -->
+  <div id="launch-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 border border-accent/50 relative text-center space-y-5">
+      <button onclick="closeLaunchModal()" class="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-accent/20 border border-accent text-accent">
+        <i data-lucide="sparkles" class="w-7 h-7"></i>
+      </div>
+      <h3 class="font-serif font-bold text-2xl text-white">觀星使靈識登錄成功！</h3>
+      <p class="text-slate-300 text-sm leading-relaxed">
+        您的靈魂頻率已與《渾天星盤》完成同步。封測啟動時，天工飛梭將於第一時間為您開啟通往九霄浮空城的傳送門。
+      </p>
+      <div class="p-3 rounded-xl bg-void/80 border border-white/10 font-tech text-xs text-accent">
+        NODE ID: AETH-2026-8849 // READY
+      </div>
+      <button onclick="closeLaunchModal()" class="w-full theme-btn text-slate-950 font-bold py-3 rounded-xl text-sm cursor-pointer">
+        確認並繼續探索
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 核心互動邏輯與 Three.js 3D 引擎腳本                                    -->
+  <!-- ===================================================================== -->
+  <script>
+    // 初始化 Lucide 圖示
+    lucide.createIcons();
+
+    /* ---------------------------------------------------------------------
+       1. 世界觀地圖區域資料 (Slide 05: 世界地圖 / 不同區域與場景介紹)
+    --------------------------------------------------------------------- */
+    const regionsData = [
+      {
+        code: "REALM // 01",
+        title: "天樞浮空城・懸鏡台",
+        desc: "九霄浮島的政治與靈脈中樞，巨型黃銅齒輪與全息符籙日夜運轉。城中央懸掛著直徑三里的《渾天星盤》，控制著整座天空帝國的重力場與靈氣分配。",
+        mana: "98.4% 超頻",
+        faction: "太一觀星司"
+      },
+      {
+        code: "REALM // 02",
+        title: "青鸞琉璃林・百妖谷",
+        desc: "靈氣高度結晶化的原始浮島，參天古木的樹幹流淌著發光的液態翡翠。妖狐與神獸後裔在此守護著上古自然契約，排斥過度機械化的天工改造。",
+        mana: "84.2% 諧振",
+        faction: "青丘靈裔部族"
+      },
+      {
+        code: "REALM // 03",
+        title: "赤霄鑄劍淵・地火爐",
+        desc: "懸浮於雷暴雲層邊緣的工業巨島，汲取天雷與地脈岩漿鍛造神兵。墨家傳人在此打造能夠抵禦靈熵侵蝕的機關重甲與飛梭艦隊。",
+        mana: "91.7% 熾熱",
+        faction: "墨守天工聯盟"
+      },
+      {
+        code: "REALM // 04",
+        title: "歸墟星淵・沉船海",
+        desc: "重力失衡的禁忌空域，漂浮著無數舊時代戰艦殘骸與逆轉的空間裂隙。傳說所有被靈熵吞噬的記憶最終都會匯聚於此。",
+        mana: "??.?% 異常亂流",
+        faction: "逆命者前哨"
+      }
+    ];
+
+    function selectRegion(idx) {
+      const r = regionsData[idx];
+      document.getElementById('region-code').textContent = r.code;
+      document.getElementById('region-title').textContent = r.title;
+      document.getElementById('region-desc').textContent = r.desc;
+      document.getElementById('region-mana').textContent = r.mana;
+      document.getElementById('region-faction').textContent = r.faction;
+    }
+
+    /* ---------------------------------------------------------------------
+       2. 角色互動系統資料與邏輯 (Slide 06: 基本 + 進階全部功能)
+    --------------------------------------------------------------------- */
+    const charactersData = [
+      {
+        name: "凌霄",
+        enName: "LING XIAO // ASTRAL ARTIFICER",
+        tabLabel: "凌霄 (星軌)",
+        primary: "#00f0ff",
+        secondary: "#b026ff",
+        glow: "rgba(0, 240, 255, 0.35)",
+        element: "屬性：星軌・雷",
+        weapon: "武器：千機星晷",
+        summary: "太一觀星司最年輕的首席機關師，左臂因靈熵侵蝕而替換為純金天工義肢。能透過撥動星晷絲線重構局部空間的重力向量。",
+        lore: "十年前在「天樞工坊事故」中為拯救師妹而承受高濃度靈熵衝擊，左臂徹底琉璃化。此後他親手鍛造出精密的星軌義肢，並發現了太一司竄改星盤曆法的秘密，從此踏上叛逃與尋真之路。",
+        stats: { magic: 94, atk: 86, spd: 90, def: 72 },
+        voicePitch: 1.05,
+        voiceRate: 1.0,
+        dialogues: [
+          "「星盤的齒輪已經偏移了三度……觀星使，你準備好與我一同逆轉這場宿命了嗎？」",
+          "「這條天工義肢雖然冰冷，卻能讓我更清晰地聽見每一條靈脈的悲鳴。」",
+          "「別擔心，只要星晷還在我的掌心轉動，重力就永遠站在我們這邊！」"
+        ]
+      },
+      {
+        name: "緋夜",
+        enName: "FEI YE // NINE-TAILED ORACLE",
+        tabLabel: "緋夜 (妖火)",
+        primary: "#ff3b8d",
+        secondary: "#ff8c42",
+        glow: "rgba(255, 59, 141, 0.35)",
+        element: "屬性：幻焰・靈",
+        weapon: "武器：赤華神樂鈴",
+        summary: "青鸞琉璃林的九尾妖狐神裔，掌管記憶之火與幻術結界。她能看見他人靈魂深處被封印的真名，並以狐火淨化靈熵結晶。",
+        lore: "身為青丘一族最後的巫女，緋夜曾沉睡於神木樹心三百年。當太一司的採礦艦隊入侵琉璃林時，她以燃燒三條狐尾為代價喚醒護林大陣，並感應到了觀星使降臨的預言。",
+        stats: { magic: 98, atk: 91, spd: 88, def: 65 },
+        voicePitch: 1.32,
+        voiceRate: 0.96,
+        dialogues: [
+          "「呵呵，你的靈魂顏色真是純淨得令人驚訝呢，觀星使大人。」",
+          "「人類總以為機械能計算一切，卻忘了記憶與思念才是點燃神火的燃料。」",
+          "「靠近一點吧，我的狐火可不會灼傷真正溫柔的靈魂喔。」"
+        ]
+      },
+      {
+        name: "玄甲",
+        enName: "XUAN JIA // MOHIST GUARDIAN",
+        tabLabel: "玄甲 (玄武)",
+        primary: "#f59e0b",
+        secondary: "#10b981",
+        glow: "rgba(245, 158, 11, 0.35)",
+        element: "屬性：磐岩・震",
+        weapon: "武器：玄武鎮嶽盾",
+        summary: "赤霄鑄劍淵的墨家巨子傳人，身披重達三百斤的活體青銅機關鎧。信奉「兼愛非攻」，能展開覆蓋整支小隊的絕對防禦壁壘。",
+        lore: "玄甲家族世代守護通往歸墟的封印閘門。在目睹家鄉因浮空城能源抽調而瀕臨崩塌後，他決定離開鑄劍淵，用自己的盾牌為下層浮島的平民撐起一片不被犧牲的天空。",
+        stats: { magic: 68, atk: 84, spd: 62, def: 99 },
+        voicePitch: 0.78,
+        voiceRate: 0.92,
+        dialogues: [
+          "「只要玄武盾尚未碎裂，任何天罰都休想越過我身後半步！」",
+          "「天工之術的初衷是守護蒼生，而非成為高高在上的枷鎖。」",
+          "「補給與護甲都檢查完畢了，隨時可以向懸鏡台發起突圍！」"
+        ]
+      }
+    ];
+
+    let currentCharIdx = 0;
+    let currentDialogueIdx = 0;
+    let isAwakenedPose = false;
+
+    // 渲染專屬角色動態 SVG 立繪 (支援日常與覺醒姿態切換)
+    function renderCharacterSVG(charIdx, awakened) {
+      const c = charactersData[charIdx];
+      const scaleEffect = awakened ? 'scale(1.08)' : 'scale(1)';
+      const auraOpacity = awakened ? '0.95' : '0.45';
+      const eyeGlow = awakened ? '#ffffff' : c.primary;
+
+      // 依角色繪製不同剪影與幾何神紋立繪
+      const emblems = [
+        // 凌霄：星晷與機械羽翼
+        `<g style="transform:${scaleEffect}; transform-origin:center; transition:all 0.5s ease;">
+          <circle cx="120" cy="130" r="78" fill="none" stroke="${c.primary}" stroke-width="${awakened ? 3 : 1.5}" opacity="${auraOpacity}"/>
+          <path d="M40,130 Q120,40 200,130 Q120,220 40,130 Z" fill="none" stroke="${c.secondary}" stroke-width="2" opacity="${auraOpacity}"/>
+          <polygon points="120,45 145,115 210,130 145,145 120,215 95,145 30,130 95,115" fill="url(#charGrad0)" opacity="0.85"/>
+          <circle cx="120" cy="130" r="26" fill="#07080f" stroke="${eyeGlow}" stroke-width="3"/>
+          <circle cx="120" cy="130" r="10" fill="${eyeGlow}"/>
+          ${awakened ? `<circle cx="120" cy="130" r="95" fill="none" stroke="${c.primary}" stroke-width="2" stroke-dasharray="10 6"/>` : ''}
+        </g>`,
+        // 緋夜：九尾妖火與神樂鈴環
+        `<g style="transform:${scaleEffect}; transform-origin:center; transition:all 0.5s ease;">
+          <circle cx="120" cy="130" r="75" fill="none" stroke="${c.primary}" stroke-width="${awakened ? 3 : 1.5}" opacity="${auraOpacity}"/>
+          <path d="M120,35 C165,75 185,145 120,225 C55,145 75,75 120,35 Z" fill="url(#charGrad1)" opacity="0.85"/>
+          <path d="M55,95 C95,105 145,105 185,95 C165,155 75,155 55,95 Z" fill="none" stroke="${c.secondary}" stroke-width="2.5"/>
+          <circle cx="120" cy="128" r="22" fill="#07080f" stroke="${eyeGlow}" stroke-width="3"/>
+          <path d="M110,128 Q120,116 130,128 Q120,140 110,128 Z" fill="${eyeGlow}"/>
+          ${awakened ? `<circle cx="120" cy="130" r="92" fill="none" stroke="${c.secondary}" stroke-width="2.5" stroke-dasharray="4 8"/>` : ''}
+        </g>`,
+        // 玄甲：玄武重盾與墨家方陣
+        `<g style="transform:${scaleEffect}; transform-origin:center; transition:all 0.5s ease;">
+          <rect x="48" y="58" width="144" height="144" rx="18" fill="none" stroke="${c.primary}" stroke-width="${awakened ? 3 : 1.5}" opacity="${auraOpacity}"/>
+          <rect x="68" y="78" width="104" height="104" rx="12" transform="rotate(45 120 130)" fill="url(#charGrad2)" opacity="0.85"/>
+          <polygon points="120,52 182,92 182,168 120,208 58,168 58,92" fill="none" stroke="${c.secondary}" stroke-width="2.5"/>
+          <circle cx="120" cy="130" r="24" fill="#07080f" stroke="${eyeGlow}" stroke-width="3.5"/>
+          <rect x="112" y="122" width="16" height="16" fill="${eyeGlow}"/>
+        </g>`
+      ];
+
+      return `
+        <svg viewBox="0 0 240 260" class="w-full h-full drop-shadow-[0_0_24px_var(--theme-glow)]">
+          <defs>
+            <linearGradient id="charGrad${charIdx}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c.primary}"/>
+              <stop offset="100%" stop-color="${c.secondary}"/>
+            </linearGradient>
+          </defs>
+          ${emblems[charIdx]}
+        </svg>
+      `;
+    }
+
+    // 選擇角色並連動全站視覺主題 (Advanced: 角色選擇後改變網站內容與主題色)
+    function selectCharacter(idx) {
+      const stage = document.getElementById('character-stage');
+      stage.style.opacity = '0.25';
+
+      setTimeout(() => {
+        currentCharIdx = idx;
+        currentDialogueIdx = 0;
+        isAwakenedPose = false;
+        const c = charactersData[idx];
+
+        // 1. 更新全站 CSS 主題變數 (改變整個網站的發光色調！)
+        document.documentElement.style.setProperty('--theme-primary', c.primary);
+        document.documentElement.style.setProperty('--theme-secondary', c.secondary);
+        document.documentElement.style.setProperty('--theme-glow', c.glow);
+        document.getElementById('resonance-label').textContent = `共鳴：${c.tabLabel}`;
+
+        // 2. 更新頁籤狀態
+        document.querySelectorAll('.char-tab').forEach((btn, i) => {
+          if (i === idx) {
+            btn.className = "char-tab px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-3 border transition-all cursor-pointer border-accent bg-accent/15 text-white shadow-lg";
+          } else {
+            btn.className = "char-tab px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-3 border border-white/15 bg-white/5 text-slate-300 hover:border-white/40 transition-all cursor-pointer";
+          }
+        });
+
+        // 3. 更新文字與屬性數值
+        document.getElementById('char-name').textContent = c.name;
+        document.getElementById('char-en-name').textContent = c.enName;
+        document.getElementById('char-element').textContent = c.element;
+        document.getElementById('char-weapon').textContent = c.weapon;
+        document.getElementById('char-summary').textContent = c.summary;
+        document.getElementById('char-lore-content').textContent = c.lore;
+        document.getElementById('char-dialogue-text').textContent = c.dialogues[0];
+        document.getElementById('char-pose-label').textContent = "日常・觀星";
+
+        // 屬性條
+        document.getElementById('stat-magic-val').textContent = `${c.stats.magic} / 100`;
+        document.getElementById('stat-magic-bar').style.width = `${c.stats.magic}%`;
+        document.getElementById('stat-atk-val').textContent = `${c.stats.atk} / 100`;
+        document.getElementById('stat-atk-bar').style.width = `${c.stats.atk}%`;
+        document.getElementById('stat-spd-val').textContent = `${c.stats.spd} / 100`;
+        document.getElementById('stat-spd-bar').style.width = `${c.stats.spd}%`;
+        document.getElementById('stat-def-val').textContent = `${c.stats.def} / 100`;
+        document.getElementById('stat-def-bar').style.width = `${c.stats.def}%`;
+
+        // 更新立繪
+        document.getElementById('char-avatar-container').innerHTML = renderCharacterSVG(idx, false);
+
+        // 同步更新 3D 模型材質顏色
+        if (window.update3DThemeColor) {
+          window.update3DThemeColor(c.primary, c.secondary);
+        }
+
+        stage.style.opacity = '1';
+      }, 220);
+    }
+
+    // 點擊角色立繪觸發互動 (Advanced: 點擊角色觸發對話 & 表情姿勢變化)
+    function interactWithCharacter() {
+      toggleCharacterPose();
+      nextDialogueLine();
+    }
+
+    function toggleCharacterPose() {
+      isAwakenedPose = !isAwakenedPose;
+      document.getElementById('char-pose-label').textContent = isAwakenedPose ? "覺醒・靈脈解放" : "日常・觀星";
+      document.getElementById('char-avatar-container').innerHTML = renderCharacterSVG(currentCharIdx, isAwakenedPose);
+    }
+
+    function nextDialogueLine() {
+      const c = charactersData[currentCharIdx];
+      currentDialogueIdx = (currentDialogueIdx + 1) % c.dialogues.length;
+      document.getElementById('char-dialogue-text').textContent = c.dialogues[currentDialogueIdx];
+    }
+
+    // 展開/收合角色背景故事 (Basic: 展開角色背景故事)
+    function toggleLoreAccordion() {
+      const content = document.getElementById('char-lore-content');
+      const chevron = document.getElementById('lore-chevron');
+      content.classList.toggle('hidden');
+      chevron.style.transform = content.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    // 角色語音播放 (Advanced: 角色語音播放 - 使用 Web Speech API 搭配合成音效備援)
+    function playCharacterVoice() {
+      const c = charactersData[currentCharIdx];
+      const text = c.dialogues[currentDialogueIdx].replace(/[「」]/g, '');
+      
+      // 播放一聲清脆的共鳴提示音
+      playSynthTone(520 + currentCharIdx * 120, 0.18);
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-TW';
+        utterance.pitch = c.voicePitch;
+        utterance.rate = c.voiceRate;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       3. 環境音效合成器 (Web Audio API - 無需外部音檔即可穩定運行)
+    --------------------------------------------------------------------- */
+    let audioCtx = null;
+    let ambientOsc = null;
+    let isAudioPlaying = false;
+
+    function playSynthTone(freq = 440, duration = 0.2) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function toggleAmbientAudio() {
+      const icon = document.getElementById('audio-icon');
+      if (!isAudioPlaying) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          ambientOsc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          ambientOsc.type = 'triangle';
+          ambientOsc.frequency.setValueAtTime(110, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+          ambientOsc.connect(gain);
+          gain.connect(audioCtx.destination);
+          ambientOsc.start();
+          isAudioPlaying = true;
+          icon.setAttribute('data-lucide', 'volume-2');
+          lucide.createIcons();
+        } catch (e) {}
+      } else {
+        if (ambientOsc) {
+          ambientOsc.stop();
+          ambientOsc = null;
+        }
+        isAudioPlaying = false;
+        icon.setAttribute('data-lucide', 'volume-x');
+        lucide.createIcons();
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       4. Motion Design & Scroll Storytelling 捲動敘事監聽 (Slide 07 & 08)
+    --------------------------------------------------------------------- */
+    const storyScenes = [
+      {
+        badge: "SCENE 01 / 06",
+        title: "第一幕：雲海降臨",
+        caption: "穿越雷暴雲層，九座懸浮於天際的黃銅巨城首次映入眼簾。",
+        svg: `<svg viewBox="0 0 200 200" class="w-48 h-48 animate-spin-slow"><circle cx="100" cy="100" r="80" fill="none" stroke="var(--theme-primary)" stroke-width="2" stroke-dasharray="12 6"/><circle cx="100" cy="100" r="45" fill="none" stroke="var(--theme-secondary)" stroke-width="2"/><circle cx="100" cy="100" r="14" fill="var(--theme-primary)"/></svg>`
+      },
+      {
+        badge: "SCENE 02 / 06",
+        title: "第二幕：靈熵真相",
+        caption: "璀璨霓虹之下，隱藏著靈脈數據化與肉體結晶化的殘酷代價。",
+        svg: `<svg viewBox="0 0 200 200" class="w-48 h-48"><polygon points="100,20 175,65 175,135 100,180 25,135 25,65" fill="none" stroke="var(--theme-secondary)" stroke-width="2.5"/><polygon points="100,45 150,100 100,155 50,100" fill="var(--theme-primary)" opacity="0.35"/></svg>`
+      },
+      {
+        badge: "SCENE 03 / 06",
+        title: "第三幕：夥伴集結",
+        caption: "凌霄、緋夜、玄甲三人跨越種族隔閡，於星軌之下締結契約。",
+        svg: `<svg viewBox="0 0 200 200" class="w-48 h-48"><circle cx="100" cy="60" r="22" fill="none" stroke="#00f0ff" stroke-width="2.5"/><circle cx="65" cy="130" r="22" fill="none" stroke="#ff3b8d" stroke-width="2.5"/><circle cx="135" cy="130" r="22" fill="none" stroke="#f59e0b" stroke-width="2.5"/><polygon points="100,60 65,130 135,130" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/></svg>`
+      },
+      {
+        badge: "SCENE 04 / 06",
+        title: "第四幕：歸墟蝕日",
+        caption: "天罰協議啟動，渾天星盤裂開縫隙，黑色數據潮汐吞噬天際。",
+        svg: `<svg viewBox="0 0 200 200" class="w-48 h-48"><circle cx="100" cy="100" r="65" fill="#07080f" stroke="#f43f5e" stroke-width="4"/><path d="M40,40 L160,160 M160,40 L40,160" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6 4"/></svg>`
+      },
+      {
+        badge: "SCENE 05 / 06",
+        title: "第五幕：懸鏡決戰",
+        caption: "乘風破浪闖入重力顛倒的中樞殿堂，直面太一司的終極機關。",
+        svg: `<svg viewBox="0 0 200 200" class="w-48 h-48 animate-spin-reverse"><rect x="45" y="45" width="110" height="110" fill="none" stroke="#10b981" stroke-width="2"/><rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)" fill="none" stroke="var(--theme-primary)" stroke-width="2"/></svg>`
+      },
+      {
+        badge: "SCENE 06 / 06",
+        title: "第六幕：重鑄天道",
+        caption: "以人心為引，轉動靈樞核心，開啟人神共存的全新紀元。",
+        svg: `<svg viewBox="0 0 200 200" class="w-48 h-48"><circle cx="100" cy="100" r="75" fill="none" stroke="#fbbf24" stroke-width="2"/><circle cx="100" cy="100" r="50" fill="none" stroke="var(--theme-primary)" stroke-width="2"/><circle cx="100" cy="100" r="24" fill="#fbbf24" opacity="0.8"/></svg>`
+      }
+    ];
+
+    // 頁面轉場動畫 (Slide 07: Page Transition)
+    function triggerTransition(e, targetId) {
+      e.preventDefault();
+      const curtain = document.getElementById('page-transition-curtain');
+      curtain.classList.add('active');
+      playSynthTone(640, 0.15);
+
+      setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: 'auto' });
+        setTimeout(() => {
+          curtain.classList.remove('active');
+        }, 180);
+      }, 260);
+    }
+
+    // 監聽元素進場動畫 (IntersectionObserver)
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.motion-reveal').forEach(el => revealObserver.observe(el));
+
+    // 監聽故事六幕捲動切換 (Sticky Section Sync)
+    const chapterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const idx = parseInt(entry.target.getAttribute('data-scene'), 10);
+          const s = storyScenes[idx];
+          if (s) {
+            document.getElementById('story-stage-badge').textContent = s.badge;
+            document.getElementById('story-sticky-title').textContent = s.title;
+            document.getElementById('story-sticky-caption').textContent = s.caption;
+            document.getElementById('story-svg-stage').innerHTML = s.svg;
+          }
+        }
+      });
+    }, { threshold: 0.55 });
+
+    document.querySelectorAll('.story-chapter').forEach(el => chapterObserver.observe(el));
+
+    // 捲動進度條與首頁視差 Parallax 更新
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById('scroll-progress-bar').style.width = `${progress}%`;
+
+      // 首頁光暈視差移動
+      const orb = document.getElementById('hero-parallax-orb');
+      if (orb && scrollTop < window.innerHeight) {
+        orb.style.transform = `translateY(${scrollTop * 0.35}px) scale(${1 + scrollTop * 0.0005})`;
+      }
+    });
+
+    /* ---------------------------------------------------------------------
+       5. 首頁星軌粒子 Canvas 動畫
+    --------------------------------------------------------------------- */
+    function initHeroCanvas() {
+      const canvas = document.getElementById('hero-bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, particles = [];
+
+      function resize() {
+        w = canvas.width = canvas.offsetWidth;
+        h = canvas.height = canvas.offsetHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < 65; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2 + 0.5,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--theme-primary').trim() || '#00f0ff';
+
+        particles.forEach((p, idx) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = w;
+          if (p.x > w) p.x = 0;
+          if (p.y < 0) p.y = h;
+          if (p.y > h) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = primaryColor;
+          ctx.globalAlpha = 0.55;
+          ctx.fill();
+
+          // 連線相近粒子
+          for (let j = idx + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if (dist < 110) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = primaryColor;
+              ctx.globalAlpha = (1 - dist / 110) * 0.18;
+              ctx.stroke();
+            }
+          }
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* ---------------------------------------------------------------------
+       6. Three.js 3D 互動神器檢視器 (Slide 09: 拖曳旋轉/縮放/點擊物件/切換模型)
+    --------------------------------------------------------------------- */
+    const modelsMetadata = [
+      {
+        tag: "ARTIFACT // CORE-01",
+        title: "渾天靈樞星盤",
+        desc: "由三層逆向旋轉的天工星環與中央高密度靈子核心組成。點擊 3D 畫面中的核心或星環，可檢視各部位的隱藏銘文！",
+        defaultPart: "中央靈子奇點 (Aether Singularity)",
+        defaultDetail: "負責將遊離靈氣轉化為支撐九座浮空島反重力場的純淨動能。目前能量輸出率：112%。"
+      },
+      {
+        tag: "ARTIFACT // TOWER-02",
+        title: "浮空靈石結晶塔",
+        desc: "矗立於青鸞琉璃林與天樞城之間的靈脈共鳴塔，雙螺旋能量流環繞八面體神石上下律動，穩定區域靈熵值。",
+        defaultPart: "高純度琉璃靈晶 (Aether Crystal)",
+        defaultDetail: "歷經千年靈脈凝結而成的超導晶體，能過濾空氣中的數據雜訊並釋放治癒靈波。"
+      },
+      {
+        tag: "ARTIFACT // CUBE-03",
+        title: "太一量子神諭魔方",
+        desc: "封印著天道演算法核心的十二面與立方複合機關，外層線框矩陣不斷進行因果推演，唯有觀星使能解開其鎖定。",
+        defaultPart: "天道演算法中樞 (Oracle Matrix)",
+        defaultDetail: "計算九霄浮島未來百年氣象與靈脈流向的超級機關核心，目前正處於逆命解鎖狀態。"
+      }
+    ];
+
+    function initThreeJS() {
+      const container = document.getElementById('three-container');
+      const canvas = document.getElementById('three-canvas');
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.z = 6.2;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // 燈光系統
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+      scene.add(ambientLight);
+
+      const pointLight1 = new THREE.PointLight(0x00f0ff, 2.2, 20);
+      pointLight1.position.set(4, 4, 5);
+      scene.add(pointLight1);
+
+      const pointLight2 = new THREE.PointLight(0xb026ff, 2.0, 20);
+      pointLight2.position.set(-4, -3, 4);
+      scene.add(pointLight2);
+
+      // 主模型群組
+      const rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      // 共用材質
+      const primaryMat = new THREE.MeshStandardMaterial({
+        color: 0x00f0ff,
+        emissive: 0x006688,
+        metalness: 0.7,
+        roughness: 0.2,
+        wireframe: false
+      });
+
+      const secondaryMat = new THREE.MeshStandardMaterial({
+        color: 0xb026ff,
+        emissive: 0x440077,
+        metalness: 0.6,
+        roughness: 0.25
+      });
+
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.25
+      });
+
+      // 建構三個可切換的 3D 模型群組
+      const modelGroups = [];
+
+      // --- 模型 0: 渾天靈樞星盤 ---
+      const g0 = new THREE.Group();
+      const core0 = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 1), primaryMat);
+      core0.userData = {
+        partName: "中央靈子奇點 (Aether Singularity)",
+        partDetail: "星盤最核心的能量反應爐，將天地靈氣壓縮為高頻率反重力場。"
+      };
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.06, 16, 64), secondaryMat);
+      ring1.userData = {
+        partName: "黃道星軌內環 (Inner Zodiac Ring)",
+        partDetail: "刻有二十八星宿天工符文，負責校準空間座標與傳送門穩定度。"
+      };
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.05, 16, 64), primaryMat);
+      ring2.rotation.x = Math.PI / 3;
+      ring2.userData = {
+        partName: "九霄重力外環 (Outer Gravity Gyro)",
+        partDetail: "維持九座浮空島懸浮於雲海之上的主陀螺儀，目前偵測到輕微逆轉。"
+      };
+      g0.add(core0, ring1, ring2);
+      modelGroups.push(g0);
+
+      // --- 模型 1: 浮空靈石結晶塔 ---
+      const g1 = new THREE.Group();
+      const crystal = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.8, 6), primaryMat);
+      crystal.position.y = 0.4;
+      crystal.userData = {
+        partName: "主靈石尖塔 (Primary Aether Spire)",
+        partDetail: "高純度天然琉璃靈晶，能自動吸收雷雲靜電並轉化為溫和的靈脈波。"
+      };
+      const baseCrystal = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.6, 6), secondaryMat);
+      baseCrystal.rotation.x = Math.PI;
+      baseCrystal.position.y = -1.3;
+      baseCrystal.userData = {
+        partName: "地脈錨定基座 (Leyline Anchor)",
+        partDetail: "向下延伸無形力場鎖定浮島岩盤，防止暴風雨造成島嶼漂移。"
+      };
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.04, 12, 48), wireMat);
+      halo.rotation.x = Math.PI / 2;
+      halo.userData = {
+        partName: "淨化結界光環 (Purification Halo)",
+        partDetail: "持續過濾空氣中的靈熵結晶微粒，守護周邊生態與居民健康。"
+      };
+      g1.add(crystal, baseCrystal, halo);
+      g1.visible = false;
+      modelGroups.push(g1);
+
+      // --- 模型 2: 太一量子神諭魔方 ---
+      const g2 = new THREE.Group();
+      const innerDodeca = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 0), secondaryMat);
+      innerDodeca.userData = {
+        partName: "神諭因果核心 (Causal Core)",
+        partDetail: "儲存著天工曆以來所有歷史推演數據的十二面體量子記憶庫。"
+      };
+      const outerBox = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 2.2), wireMat);
+      outerBox.userData = {
+        partName: "太一封鎖矩陣 (Containment Lattice)",
+        partDetail: "由高維度力場線構成的立方結界，限制核心算力不被濫用。"
+      };
+      const subRing = new THREE.Mesh(new THREE.TorusKnotGeometry(1.35, 0.04, 64, 8), primaryMat);
+      subRing.userData = {
+        partName: "莫比烏斯算力迴路 (Mobius Circuit)",
+        partDetail: "無窮循環的能量導管，象徵天道規則與自由意志的永恆博弈。"
+      };
+      g2.add(innerDodeca, outerBox, subRing);
+      g2.visible = false;
+      modelGroups.push(g2);
+
+      modelGroups.forEach(g => rootGroup.add(g));
+
+      // 暴露給外部的顏色同步方法
+      window.update3DThemeColor = (hex1, hex2) => {
+        primaryMat.color.set(hex1);
+        primaryMat.emissive.set(hex1);
+        primaryMat.emissiveIntensity = 0.35;
+        secondaryMat.color.set(hex2);
+        secondaryMat.emissive.set(hex2);
+        secondaryMat.emissiveIntensity = 0.35;
+        pointLight1.color.set(hex1);
+        pointLight2.color.set(hex2);
+      };
+
+      // 切換 3D 模型
+      let activeModelIndex = 0;
+      window.switch3DModel = (idx) => {
+        activeModelIndex = idx;
+        modelGroups.forEach((g, i) => {
+          g.visible = (i === idx);
+        });
+
+        // 更新按鈕樣式
+        [0, 1, 2].forEach(i => {
+          const btn = document.getElementById(`model-btn-${i}`);
+          if (i === idx) {
+            btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-accent text-slate-950 transition-all cursor-pointer";
+          } else {
+            btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 text-slate-300 hover:bg-white/20 transition-all cursor-pointer";
+          }
+        });
+
+        const meta = modelsMetadata[idx];
+        document.getElementById('model-tag').textContent = meta.tag;
+        document.getElementById('model-title').textContent = meta.title;
+        document.getElementById('model-desc').textContent = meta.desc;
+        document.getElementById('part-name').textContent = meta.defaultPart;
+        document.getElementById('part-detail').textContent = meta.defaultDetail;
+        playSynthTone(480 + idx * 90, 0.16);
+      };
+
+      // 縮放與重置視角
+      window.zoom3D = (delta) => {
+        camera.position.z = Math.max(3.2, Math.min(10.5, camera.position.z + delta));
+      };
+
+      window.reset3DCamera = () => {
+        camera.position.set(0, 0, 6.2);
+        rootGroup.rotation.set(0, 0, 0);
+      };
+
+      // 釋放脈衝動畫特效
+      let pulseScale = 1;
+      window.triggerArtifactPulse = () => {
+        pulseScale = 1.28;
+        playSynthTone(760, 0.35);
+        const toast = document.getElementById('three-hit-toast');
+        toast.textContent = "⚡ 靈脈共鳴脈衝釋放中！輸出功率 240%";
+        setTimeout(() => {
+          toast.textContent = "狀態：靈樞穩定運轉中";
+        }, 2000);
+      };
+
+      // 滑鼠與觸控拖曳旋轉 + Raycaster 點擊物件檢測
+      let isDragging = false;
+      let prevX = 0, prevY = 0;
+      let dragDistance = 0;
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+
+      function onPointerDown(clientX, clientY) {
+        isDragging = true;
+        prevX = clientX;
+        prevY = clientY;
+        dragDistance = 0;
+      }
+
+      function onPointerMove(clientX, clientY) {
+        if (!isDragging) return;
+        const dx = clientX - prevX;
+        const dy = clientY - prevY;
+        dragDistance += Math.hypot(dx, dy);
+        rootGroup.rotation.y += dx * 0.008;
+        rootGroup.rotation.x += dy * 0.008;
+        prevX = clientX;
+        prevY = clientY;
+      }
+
+      function onPointerUp(clientX, clientY) {
+        isDragging = false;
+        // 若幾乎沒有拖曳位移，視為「點擊物件」
+        if (dragDistance < 6) {
+          const rect = canvas.getBoundingClientRect();
+          mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+          raycaster.setFromCamera(mouse, camera);
+          const intersects = raycaster.intersectObjects(modelGroups[activeModelIndex].children, true);
+          if (intersects.length > 0) {
+            const hitObj = intersects[0].object;
+            if (hitObj.userData && hitObj.userData.partName) {
+              document.getElementById('part-name').textContent = hitObj.userData.partName;
+              document.getElementById('part-detail').textContent = hitObj.userData.partDetail;
+              document.getElementById('three-hit-toast').textContent = `已鎖定部件：${hitObj.userData.partName.split(' ')[0]}`;
+              pulseScale = 1.15;
+              playSynthTone(880, 0.14);
+            }
+          }
+        }
+      }
+
+      canvas.addEventListener('mousedown', e => onPointerDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', e => {
+        if (isDragging) onPointerUp(e.clientX, e.clientY);
+      });
+
+      // 觸控支援 (Touch Events)
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches.length === 1) {
+          onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchend', e => {
+        if (e.changedTouches.length === 1) {
+          onPointerUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }
+      });
+
+      // 滾輪縮放 (按住 Ctrl 或在畫布內滾動縮放)
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        window.zoom3D(e.deltaY * 0.003);
+      }, { passive: false });
+
+      // 視窗縮放自適應
+      window.addEventListener('resize', () => {
+        if (!container.clientWidth || !container.clientHeight) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      // 動畫迴圈
+      function animate() {
+        requestAnimationFrame(animate);
+
+        // 平滑恢復脈衝縮放
+        pulseScale += (1 - pulseScale) * 0.08;
+        rootGroup.scale.set(pulseScale, pulseScale, pulseScale);
+
+        // 自動微幅自轉
+        if (!isDragging) {
+          rootGroup.rotation.y += 0.004;
+        }
+
+        // 各模型內部部件動態運作
+        ring1.rotation.x += 0.012;
+        ring1.rotation.y += 0.008;
+        ring2.rotation.z -= 0.01;
+        core0.rotation.y -= 0.015;
+
+        crystal.rotation.y += 0.01;
+        baseCrystal.rotation.y -= 0.01;
+        halo.rotation.z += 0.015;
+
+        innerDodeca.rotation.x += 0.01;
+        innerDodeca.rotation.y += 0.012;
+        subRing.rotation.z -= 0.012;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    }
+
+    /* ---------------------------------------------------------------------
+       7. 結尾預約互動視窗控制
+    --------------------------------------------------------------------- */
+    function openLaunchModal() {
+      const modal = document.getElementById('launch-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      playSynthTone(680, 0.2);
+    }
+
+    function closeLaunchModal() {
+      const modal = document.getElementById('launch-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 頁面載入完成後啟動所有模組
+    window.onload = function () {
+      initHeroCanvas();
+      selectCharacter(0);
+      document.getElementById('story-svg-stage').innerHTML = storyScenes[0].svg;
+      initThreeJS();
+    };
+  </script>
+</body>
+</html>
